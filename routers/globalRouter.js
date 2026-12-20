@@ -10,6 +10,7 @@ const {getAllEvents} = require("../controllers/EventController");
 const {getAllGovernorates} = require("../controllers/GovController");
 const {getAllOutputs} = require("../controllers/OutputController");
 const {getAllTraineesByProjectID} = require("../controllers/TraineesController");
+const { getProductProgressByProjectID } = require("../controllers/ProductProgressController");
 
 
 const requireProjectAuth = (req, res, next) => {
@@ -164,6 +165,43 @@ router.get("/Products", requireProjectAuth, async (req, res) => {
         }
     });
 });
+
+router.get("/ProductsProgress", requireProjectAuth, async (req, res) => {
+    let hostData = "http://" + getPrimaryLocalIpAddress() + ":8080";
+    const productProgress = await getProductProgressByProjectID(req.session.projectID);
+    const totalRecords = productProgress ? productProgress.length : 0;
+
+    let sumPercent = 0;
+    let totalBen = 0;
+    let totalTarget = 0;
+
+    if (productProgress && productProgress.length > 0) {
+        productProgress.forEach((item) => {
+            sumPercent += Number(item.progress_percent) || 0;
+            totalBen += Number(item.ben_no) || 0;
+            totalTarget += Number(item.Target) || 0;
+        });
+    }
+
+    const avgProgress = totalRecords > 0 ? (sumPercent / totalRecords).toFixed(1) : 0;
+
+    res.render("ProductsProgress", {
+        title: "Products Progress Page",
+        username: req.session.username,
+        id: req.session.user_id,
+        host: hostData,
+        projectTitle: req.session.projectTitle,
+        productProgress: productProgress,
+        stats: {
+            totalRecords: totalRecords,
+            avgProgress: avgProgress,
+            totalBen: totalBen,
+            totalTarget: totalTarget
+        }
+    });
+});
+
+
 
 router.get("/logout", (req, res)=>{
     req.session.destroy((err) => {

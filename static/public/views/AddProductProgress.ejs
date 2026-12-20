@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إضافة سجل تقدم منتج</title>
+    <link rel="stylesheet" href="/styles/DashboardStyles.css">
+    <link rel="stylesheet" href="/styles/AddProjectStyles.css">
+</head>
+<body>
+    <div id="global-loader" class="loader-overlay hidden">
+        <div class="spinner"></div>
+    </div>
+    <script src="/scripts/loading.js"></script>
+
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img class="sidebar-logo" height="100px" src="/media/MainLogo.png" alt="شعار وزارة الاتصالات وتكنولوجيا المعلومات">
+        </div>
+        <nav class="sidebar-nav">
+            <a class="nav-item" href="/Events">الفعاليات Events</a>
+            <a class="nav-item" href="/Trainees">المتدربين Trainees</a>
+            <a class="nav-item" href="/Products">المنتجات Products</a>
+            
+            <a class="nav-item active" href="/ProductsProgress">تطور المنتاجات Product Progress</a>
+
+            <a class="nav-item" href="/Settings" style="margin-top: 20px;">الإعدادات Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <a class="logout-btn" href="/logout">تسجيل الخروج</a>
+        </div>
+    </aside>
+
+    <main class="main-content" style="margin: 0 auto; padding: 20px;">
+        <header class="top-bar">
+            <h1 class="page-title">إضافة سجل تقدم منتج (Product Progress) <label for=""><%= projectTitle %></label></h1>
+            <a href="/ProductsProgress" class="back-link">← (Progress) العودة لتقدم المنتجات</a>
+        </header>
+
+        <section class="form-container">
+            <form action="/api/productsProgress/AddProductProgress" method="POST" class="app-form">
+                <div class="form-section-title">بيانات تقدم المنتج (Products_Progress)</div>
+                <div class="form-grid">
+
+                    <div class="form-group full-width">
+                        <label for="prod_id">المنتج (Product) <span class="required">*</span></label>
+                        <select id="prod_id" name="prod_id" required>
+                            <option value="" selected disabled>اختار المنتج</option>
+                            <% if (products && products.length > 0) { %>
+                                <% products.forEach(function(product) { %>
+                                    <option value="<%= product.prod_id %>"><%= product.prod_title || ('#' + product.prod_id) %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="progress_percent">نسبة التقدم (%)</label>
+                        <input type="number" id="progress_percent" name="progress_percent" placeholder="%" min="0" max="100" step="any">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="progress_date">تاريخ التقدم (Progress Date)</label>
+                        <input type="date" id="progress_date" name="progress_date">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ben_no">عدد المستفيدين (Beneficiaries)</label>
+                        <input type="number" id="ben_no" name="ben_no" min="0" placeholder="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="Target">المستهدف (Target)</label>
+                        <input type="number" id="Target" name="Target" min="0" placeholder="0">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="out_id">المخرج (Output)</label>
+                        <select id="out_id" name="out_id">
+                            <option value="" selected disabled>Choose output</option>
+                            <% if (outputs && outputs.length > 0) { %>
+                                <% outputs.forEach(function(output) { %>
+                                    <option value="<%= output.out_ID %>"><%= output.out_title %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="ben_type_id">نوع المستفيد (Beneficiary Type)</label>
+                        <select id="ben_type_id" name="ben_type_id">
+                            <option value="" selected disabled>اختار نوع المستفيد</option>
+                            <% if (traineeTypes && traineeTypes.length > 0) { %>
+                                <% traineeTypes.forEach(function(type) { %>
+                                    
+                                    <option value="<%= type.type_id %>"><%= type.type_title %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gov_id">المحافظة (Governorate)</label>
+                        <select id="gov_id" name="gov_id">
+                            <option value="" selected disabled>اختار المحافظة</option>
+                            <% if (govs && govs.length > 0) { %>
+                                <% govs.forEach(function(gov) { %>
+                                    <% const govId = gov.gov_id ?? gov.Gov_ID ?? gov.gov_ID ?? gov.ID; %>
+                                    <% const govName = gov.gov_name ?? gov.Gov_Name ?? gov.gov_name_ar ?? gov.Gov_name ?? govId; %>
+                                    <option value="<%= govId %>"><%= govName %></option>
+                                <% }); %>
+                            <% } %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="evidence">الدليل / الإثبات (Evidence)</label>
+                        <input type="text" id="evidence" name="evidence" placeholder="الدليل">
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="Personnel">المسؤول / فريق العمل (Personnel)</label>
+                            <input type="text" id="Personnel" name="Personnel">
+                        
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="Description">الوصف (Description)</label>
+                        <textarea id="Description" name="Description" rows="4"></textarea>
+                    </div>
+
+                </div>
+
+                <div class="form-actions" style="margin-top: 20px;">
+                    <button type="submit" class="btn-primary">حفظ السجل</button>
+                    <a href="/ProductsProgress" class="btn-secondary">إلغاء</a>
+                </div>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

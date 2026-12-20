@@ -11,6 +11,7 @@ const {getAllTrainingPrograms, getAllTrainingProgramsByUser} = require("../contr
 const {getTraineeByID, getAllTraineesByProjectID, getAllTraineesWithNoID} = require("../controllers/TraineesController");
 const {getAllTraineeTypes, getAllAgeGroups, getAllOutputTypes, getAllTrainingProgramTypes} = require("../controllers/TypeController");
 const { getAllTrainingProgramsByProjectID } = require("../models/TrainingProgramModel");
+const { getProductProgressByProjectID } = require("../controllers/ProductProgressController");
 
 const requireProjectAuth = (req, res, next) => {
     if (!req.session.username) {
@@ -293,6 +294,93 @@ router.get("/EditProduct/:id", requireProjectAuth, async (req, res) => {
         englishTitles: englishTitles,
         projectTitle:req.session.projectTitle,
         arabicTitles: arabicTitles,
+        isAdmin: req.session.admin
+    });
+});
+
+router.get("/AddProductProgress", requireProjectAuth, async (req, res) => {
+    let hostData = "http://" + getPrimaryLocalIpAddress() + ":8080";
+    const [outputs, products, govs, traineeTypes, progressList] = await Promise.all([
+        getAllOutputs(req.session.projectID),
+        getProductsByProjectID(req.session.projectID),
+        getAllGovernorates(),
+        getAllTraineeTypes(),
+        getProductProgressByProjectID(req.session.projectID)
+    ]);
+
+    const evidenceMap = new Map();
+    const personnelMap = new Map();
+
+    if (progressList && progressList.length > 0) {
+        progressList.forEach((item) => {
+            if (item.evidence && String(item.evidence).trim() !== "" && !evidenceMap.has(item.evidence)) {
+                evidenceMap.set(item.evidence, item.evidence);
+            }
+            if (item.Personnel && String(item.Personnel).trim() !== "" && !personnelMap.has(item.Personnel)) {
+                personnelMap.set(item.Personnel, item.Personnel);
+            }
+        });
+    }
+
+    res.render("AddProductProgress", {
+        title: "Add Product Progress Page",
+        host: hostData,
+        outputs: outputs,
+        products: products,
+        govs: govs,
+        traineeTypes: traineeTypes,
+        evidenceList: Array.from(evidenceMap.keys()),
+        personnelList: Array.from(personnelMap.keys()),
+        projectTitle: req.session.projectTitle,
+        isAdmin: req.session.admin
+    });
+});
+
+router.get("/EditProductProgress/:id", requireProjectAuth, async (req, res) => {
+    let hostData = "http://" + getPrimaryLocalIpAddress() + ":8080";
+    const progressID = req.params.id;
+    const [outputs, products, govs, traineeTypes, progressList] = await Promise.all([
+        getAllOutputs(req.session.projectID),
+        getProductsByProjectID(req.session.projectID),
+        getAllGovernorates(),
+        getAllTraineeTypes(),
+        getProductProgressByProjectID(req.session.projectID)
+    ]);
+
+    let progressItem = null;
+    const evidenceMap = new Map();
+    const personnelMap = new Map();
+
+    if (progressList && progressList.length > 0) {
+        progressList.forEach((item) => {
+            if (item.progress_id == progressID) {
+                progressItem = item;
+            }
+            if (item.evidence && String(item.evidence).trim() !== "" && !evidenceMap.has(item.evidence)) {
+                evidenceMap.set(item.evidence, item.evidence);
+            }
+            if (item.Personnel && String(item.Personnel).trim() !== "" && !personnelMap.has(item.Personnel)) {
+                personnelMap.set(item.Personnel, item.Personnel);
+            }
+        });
+    }
+
+    if (!progressItem) {
+        res.redirect("/ProductsProgress");
+        return;
+    }
+
+    res.render("EditProductProgress", {
+        title: "Edit Product Progress Page",
+        host: hostData,
+        outputs: outputs,
+        products: products,
+        govs: govs,
+        traineeTypes: traineeTypes,
+        progress: progressItem,
+        evidenceList: Array.from(evidenceMap.keys()),
+        personnelList: Array.from(personnelMap.keys()),
+        projectTitle: req.session.projectTitle,
         isAdmin: req.session.admin
     });
 });

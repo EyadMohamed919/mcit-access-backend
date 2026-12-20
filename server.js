@@ -21,6 +21,7 @@ const productRouter = require("./routers/productRouter");
 const trainingProgramRouter = require("./routers/trainingProgramRouter");
 const settingsRouter = require("./routers/settingsRouter");
 const errorRouter = require("./routers/errorRouter");
+const productProgressRouter = require("./routers/productProgressRouter");
 
 // 1. Resolve base directory properly for both Development and Packaged (app.asar) mode
 const staticPath = path.join(__dirname, 'static/public');
@@ -57,6 +58,7 @@ app.use("/api/trainee", traineeRouter);
 app.use("/api/trainingProgram", trainingProgramRouter);
 app.use("/api/products", productRouter);
 app.use("/api/settings", settingsRouter);
+app.use("/api/productsProgress", productProgressRouter);
 app.use(globalRouter);
 app.use(formsRouter);
 
